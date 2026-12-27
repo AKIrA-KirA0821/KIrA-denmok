@@ -1,13 +1,222 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KIrA DENMOK</title><style>
-:root{--cyan:#54c9dc;--pale:#e9f9fc;--ink:#29434b}*{box-sizing:border-box}body{margin:0;background:#f4f8f9;color:var(--ink);font-family:system-ui,'Yu Gothic',sans-serif}header{background:white;border-bottom:3px solid var(--cyan);padding:24px max(18px,calc((100% - 980px)/2))}h1{margin:0;font-size:28px;letter-spacing:.08em}header small{color:#65909b}.wrap{max-width:980px;margin:auto;padding:22px 16px 70px}.search{width:100%;padding:16px;border:2px solid #c7e8ef;border-radius:13px;font-size:17px;background:white}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.tabs button,.action{border:1px solid #bce6ee;background:white;border-radius:12px;padding:14px 7px;font-size:15px;cursor:pointer;color:var(--ink)}.tabs button.active{background:var(--cyan);color:#073d48;border-color:var(--cyan);font-weight:700}.info{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:15px 0}.info strong{font-size:20px}.hint{font-size:13px;color:#63818b}.song{display:flex;align-items:center;gap:12px;background:white;border:1px solid #dcebef;border-radius:12px;padding:14px;margin:9px 0}.detail{flex:1;min-width:0}.title{font-weight:700;font-size:17px;overflow-wrap:anywhere}.note{color:#78909a;margin-top:5px;font-size:12px}.artist{color:#64818a;margin-top:4px;font-size:14px}.tag{display:inline-block;background:#d7f6fa;color:#08778b;border-radius:5px;padding:2px 6px;font-size:11px;margin-left:6px}.heart{font-size:26px;border:0;background:none;color:#a9b8bd;cursor:pointer;padding:7px}.heart.saved{color:#e96d9a}.empty{padding:38px;text-align:center;color:#728b93;background:white;border-radius:12px}.footer{margin-top:28px;text-align:center;color:#82969c;font-size:12px}@media(max-width:570px){.tabs{grid-template-columns:repeat(2,1fr)}h1{font-size:24px}.wrap{padding-top:16px}}
-</style></head><body><header><h1>KIrA DENMOK</h1><small>好きな曲を、見つけよう。</small></header><main class="wrap"><input id="search" class="search" placeholder="曲名・アーティスト名で検索" aria-label="曲名・アーティスト名で検索"><div class="tabs" id="tabs"><button data-tab="all" class="active">曲名から探す</button><button data-tab="artist">アーティストから</button><button data-tab="frequent">よく歌う曲</button><button data-tab="favorites">♥ お気に入り</button></div><div class="info"><strong id="heading">曲一覧</strong><span id="count" class="hint">読み込み中…</span></div><div id="songs" aria-live="polite"><div class="empty">曲情報を読み込んでいます…</div></div><div class="footer">人気ランキング・リクエスト機能は準備中です。<br>お気に入りはこの端末のブラウザに保存されます。</div></main><script>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KIrA DENMOK</title>
+<style>
+:root{--cyan:#54c9dc;--pale:#e9f9fc;--ink:#29434b;--muted:#64818a;--line:#dcebef}
+*{box-sizing:border-box}body{margin:0;background:#f4f8f9;color:var(--ink);font-family:system-ui,'Yu Gothic',sans-serif}
+header{background:white;border-bottom:3px solid var(--cyan);padding:24px max(18px,calc((100% - 980px)/2))}
+h1{margin:0;font-size:28px;letter-spacing:.08em}header small{color:#65909b}
+.wrap{max-width:980px;margin:auto;padding:22px 16px 70px}
+.search{width:100%;padding:16px;border:2px solid #c7e8ef;border-radius:13px;font-size:17px;background:white;color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.tabs button,.action{border:1px solid #bce6ee;background:white;border-radius:12px;padding:14px 7px;font-size:15px;cursor:pointer;color:var(--ink);font-family:inherit}
+.tabs button.active{background:var(--cyan);color:#073d48;border-color:var(--cyan);font-weight:700}
+.tabs button:hover:not(.active),.action:hover{background:var(--pale)}
+button:focus-visible,input:focus-visible{outline:3px solid #168ca1;outline-offset:2px}
+.info{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:15px 0}
+.info-left{display:flex;gap:9px;align-items:center;min-width:0;flex:1;flex-wrap:wrap}
+.info strong{font-size:20px;overflow-wrap:anywhere}.hint{font-size:13px;color:#63818b}
+.back{padding:7px 10px;font-size:14px;white-space:nowrap}
+.song{display:flex;align-items:center;gap:12px;background:white;border:1px solid var(--line);border-radius:12px;padding:14px;margin:9px 0}
+.detail{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);column-gap:15px;align-items:center}
+.title{font-weight:700;font-size:17px;overflow-wrap:anywhere;min-width:0}
+.artist{color:var(--muted);font-size:14px;overflow-wrap:anywhere;min-width:0}
+.note{color:#78909a;font-size:12px;margin-top:5px;grid-column:1/-1;overflow-wrap:anywhere}
+.detail.single{display:block}
+.tag{display:inline-block;background:#d7f6fa;color:#08778b;border-radius:5px;padding:2px 6px;font-size:11px;margin-left:6px;vertical-align:middle}
+.heart{font-size:26px;border:0;background:none;color:#a9b8bd;cursor:pointer;padding:7px;min-width:43px;min-height:43px;line-height:1}
+.heart.saved{color:#e96d9a}
+.group{display:flex;width:100%;align-items:center;gap:12px;background:white;border:1px solid var(--line);border-radius:12px;padding:17px 14px;margin:9px 0;text-align:left;color:var(--ink);font-family:inherit;cursor:pointer}
+.group:hover{background:var(--pale);border-color:#bce6ee}
+.group-name{flex:1;min-width:0;font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.group-count{font-size:13px;color:var(--muted);white-space:nowrap}
+.chevron{font-size:20px;color:#65909b}
+.empty{padding:38px 16px;text-align:center;color:#728b93;background:white;border-radius:12px}
+.empty .action{display:block;margin:15px auto 0;padding:8px 18px}
+.footer{margin-top:28px;text-align:center;color:#82969c;font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:570px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{font-size:14px}h1{font-size:24px}.wrap{padding-top:16px}.detail{display:block}.artist{margin-top:4px}.song{padding:12px}.note{margin-top:5px}.info strong{font-size:18px}}
+</style>
+</head>
+<body>
+<header><h1>KIrA DENMOK</h1><small>好きな曲を、見つけよう。</small></header>
+<main class="wrap">
+  <input id="search" class="search" type="search" placeholder="曲名・アーティスト名で検索" aria-label="曲名・アーティスト名で検索">
+  <nav class="tabs" id="tabs" aria-label="曲を探す">
+    <button type="button" data-tab="all" class="active" aria-pressed="true">曲名から探す</button>
+    <button type="button" data-tab="artist" aria-pressed="false">アーティストから探す</button>
+    <button type="button" data-tab="vocaloid" aria-pressed="false">ボカロ</button>
+    <button type="button" data-tab="anime" aria-pressed="false">アニソン</button>
+    <button type="button" data-tab="decade" aria-pressed="false">年代別</button>
+    <button type="button" data-tab="frequent" aria-pressed="false">よく歌う曲</button>
+    <button type="button" data-tab="new" aria-pressed="false">新着曲</button>
+    <button type="button" data-tab="favorites" aria-pressed="false">♥ お気に入り</button>
+  </nav>
+  <div class="info">
+    <div class="info-left"><button type="button" id="back" class="action back" hidden>‹ 戻る</button><strong id="heading">曲一覧</strong></div>
+    <span id="count" class="hint" aria-live="polite">読み込み中…</span>
+  </div>
+  <div id="songs" aria-live="polite"><div class="empty">曲情報を読み込んでいます…</div></div>
+  <div class="footer">人気ランキング・リクエスト機能は準備中です。<br>お気に入りはこの端末のブラウザに保存されます。</div>
+</main>
+<script>
+'use strict';
 const API='https://script.google.com/macros/s/AKfycbwmhTS4XaapsX-5Q6GLg29WdcBYS7xho_P2t9X8RCdIxK1QHLq2m8Ya9U_apanuZwL6Vg/exec';
-const $=id=>document.getElementById(id);let songs=[],tab='all',favorites=[];try{favorites=JSON.parse(localStorage.getItem('kira-denmok-favorites')||'[]')}catch{}
-const norm=s=>String(s||'').normalize('NFKC').toLocaleLowerCase('ja-JP');
-const key=s=>norm(s.titleReading||s.title);const artistKey=s=>norm(s.artistReading||s.artist);
+const $=id=>document.getElementById(id);
+const FAVORITE_KEY='kira-denmok-favorites';
+let songs=[],tab='all',selected=null,groupQuery='',shownGroups=[],status='loading',favorites=[];
+try {
+  const stored=JSON.parse(localStorage.getItem(FAVORITE_KEY)||'[]');
+  if(Array.isArray(stored))favorites=[...new Set(stored.map(String))];
+}catch{}
+const norm=s=>String(s??'').normalize('NFKC').toLocaleLowerCase('ja-JP').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/\s+/g,' ').trim();
+const artistKey=s=>norm(s.artistReading||s.artist);
+const songKey=s=>norm(s.titleReading||s.title);
+const sortJa=(a,b)=>a.localeCompare(b,'ja');
 const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function isNew(s){if(!s.registeredAt)return false;const d=new Date(s.registeredAt);return Number.isFinite(d.getTime())&&Date.now()-d.getTime()>=0&&Date.now()-d.getTime()<30*86400000}
-function render(){const q=norm($('search').value.trim());let data=songs.filter(s=>[s.title,s.artist,s.titleReading,s.artistReading].some(x=>norm(x).includes(q)));if(tab==='frequent')data=data.filter(s=>s.frequent===true);if(tab==='favorites')data=data.filter(s=>favorites.includes(String(s.id)));data.sort((a,b)=>(tab==='artist'?artistKey(a).localeCompare(artistKey(b),'ja')||key(a).localeCompare(key(b),'ja'):key(a).localeCompare(key(b),'ja')));$('heading').textContent=({all:'曲一覧',artist:'アーティスト順',frequent:'よく歌う曲',favorites:'お気に入り'})[tab];$('count').textContent=`${data.length}曲 / 登録 ${songs.length}曲`;$('songs').innerHTML=data.length?data.map(s=>`<article class="song"><div class="detail"><div class="title">${escapeHTML(s.title)}${isNew(s)?'<span class="tag">NEW</span>':''}</div><div class="artist">${escapeHTML(s.artist)}</div>${s.note?`<div class="note">${escapeHTML(s.note)}</div>`:""}</div><button class="heart ${favorites.includes(String(s.id))?'saved':''}" data-id="${escapeHTML(s.id)}" aria-label="お気に入り切替" title="お気に入り">♥</button></article>`).join(''):'<div class="empty">該当する曲がありません</div>'}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render()});$('search').addEventListener('input',render);$('songs').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];try{localStorage.setItem('kira-denmok-favorites',JSON.stringify(favorites))}catch{}render()});
-(async()=>{try{const url=API+(API.includes('?')?'&':'?')+'_='+Date.now();const response=await fetch(url,{redirect:'follow',cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const payload=await response.json();if(!Array.isArray(payload.songs))throw Error('曲データ形式が不正です');songs=payload.songs.filter(s=>s.id&&s.title&&s.artist);render()}catch(e){$('count').textContent='取得できませんでした';$('songs').innerHTML='<div class="empty">曲データを読み込めませんでした。<br>Google Apps Scriptの公開設定、またはブラウザの通信制限を確認してください。<br><small>※ ブラウザによっては別ドメインへのアクセスが制限されます。</small></div>';console.error(e)}})();
-</script></body></html>
+const yes=x=>x===true||x==='はい';
+const groupedTabs=new Set(['artist','anime','decade']);
+const headings={all:'曲一覧',artist:'アーティスト一覧',vocaloid:'ボカロ',anime:'アニメ作品一覧',decade:'年代別',frequent:'よく歌う曲',new:'新着曲',favorites:'お気に入り'};
+const DAY=86400000;
+// Compare Japanese calendar days, not elapsed UTC hours at midnight.
+function registrationDay(value){
+  const m=String(value||'').match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if(m)return Date.UTC(+m[1],+m[2]-1,+m[3])/DAY;
+  const d=new Date(value);
+  return value&&Number.isFinite(d.getTime())?Math.floor((d.getTime()+9*3600000)/DAY):NaN;
+}
+function isNew(s){
+  const diff=Math.floor((Date.now()+9*3600000)/DAY)-registrationDay(s.registeredAt);
+  return diff>=0&&diff<30;
+}
+function getDecade(s){
+  const y=Number(s.releaseYear);
+  return Number.isInteger(y)&&y>=1900&&y<=2100?Math.floor(y/10)*10:null;
+}
+function bySong(a,b){return sortJa(songKey(a),songKey(b))||sortJa(artistKey(a),artistKey(b));}
+function fullMatch(s,q){return [s.title,s.artist,s.titleReading,s.artistReading,s.note].some(x=>norm(x).includes(q));}
+function makeGroups(mode){
+  const groups=new Map();
+  for(const s of songs){
+    if(mode==='anime'&&!yes(s.anime))continue;
+    let id,label,order,searchText;
+    if(mode==='artist'){
+      id=norm(s.artist);label=s.artist;order=artistKey(s);
+      searchText=norm(s.artist)+' '+norm(s.artistReading);
+    }else if(mode==='anime'){
+      label=String(s.note||'').trim()||'作品名未登録';
+      id=norm(label);order=norm(label);searchText=order;
+    }else{
+      const decade=getDecade(s);
+      id=decade===null?'unknown':String(decade);
+      label=decade===null?'発売年未登録':decade+'年代';order=decade===null?Infinity:-decade;
+      searchText=norm(label);
+    }
+    if(!groups.has(id))groups.set(id,{id,label,order,searchText,items:[]});
+    const group=groups.get(id);
+    group.items.push(s);
+    if(!group.searchText.includes(searchText))group.searchText+=' '+searchText;
+  }
+  return [...groups.values()].sort((a,b)=>mode==='decade'?a.order-b.order:sortJa(a.order,b.order)||sortJa(a.label,b.label));
+}
+function searchHint(){
+  if(tab==='artist'&&!selected)return 'アーティスト名で検索';
+  if(tab==='anime'&&!selected)return '作品名で検索';
+  if(tab==='decade'&&!selected)return '年代で検索（例：2000）';
+  return selected?'この一覧の曲を検索':'曲名・アーティスト名で検索';
+}
+function empty(msg){return '<div class="empty">'+escapeHTML(msg)+'</div>';}
+function songRow(s){
+  const id=String(s.id),saved=favorites.includes(id);
+  const hideArtist=tab==='artist'&&selected;
+  const title=escapeHTML(s.title)+(isNew(s)?'<span class="tag">NEW</span>':'');
+  const artist=hideArtist?'':'<div class="artist">'+escapeHTML(s.artist)+'</div>';
+  const note=s.note&&!(tab==='anime'&&selected)?'<div class="note">'+escapeHTML(s.note)+'</div>':'';
+  const label=(saved?'お気に入りから外す：':'お気に入りに追加：')+s.title;
+  return '<article class="song"><div class="detail'+(hideArtist?' single':'')+'"><div class="title">'+title+'</div>'+artist+note+'</div><button type="button" class="heart'+(saved?' saved':'')+'" data-id="'+escapeHTML(id)+'" aria-pressed="'+saved+'" aria-label="'+escapeHTML(label)+'" title="'+escapeHTML(label)+'">♥</button></article>';
+}
+function render(){
+  const q=norm($('search').value);
+  $('search').placeholder=searchHint();
+  $('search').setAttribute('aria-label',searchHint());
+  $('back').hidden=!selected;
+  $('heading').textContent=selected?selected.label:headings[tab];
+  if(status==='loading'){
+    $('count').textContent='読み込み中…';
+    $('songs').innerHTML=empty('曲情報を読み込んでいます…');
+    return;
+  }
+  if(status==='error'){
+    $('count').textContent='取得できませんでした';
+    $('songs').innerHTML='<div class="empty">曲データを読み込めませんでした。<br>通信環境を確認して、もう一度お試しください。<button class="action" type="button" data-retry>再読み込み</button></div>';
+    return;
+  }
+  if(groupedTabs.has(tab)&&!selected){
+    shownGroups=makeGroups(tab).filter(g=>g.searchText.includes(q));
+    const n=shownGroups.reduce((sum,g)=>sum+g.items.length,0);
+    const unit=tab==='artist'?'組':tab==='anime'?'作品':'区分';
+    $('count').textContent=shownGroups.length+unit+'・'+n+'曲 / 登録 '+songs.length+'曲';
+    $('songs').innerHTML=shownGroups.length?shownGroups.map((g,i)=>
+      '<button type="button" class="group" data-group="'+i+'"><span class="group-name">'+escapeHTML(g.label)+'</span><span class="group-count">'+g.items.length+'曲</span><span class="chevron" aria-hidden="true">›</span></button>'
+    ).join(''):empty('該当する項目がありません');
+    return;
+  }
+  let data=selected?selected.items.slice():songs.slice();
+  if(tab==='vocaloid')data=data.filter(s=>yes(s.vocaloid));
+  if(tab==='frequent')data=data.filter(s=>yes(s.frequent));
+  if(tab==='favorites')data=data.filter(s=>favorites.includes(String(s.id)));
+  if(tab==='new')data=data.filter(isNew);
+  data=data.filter(s=>fullMatch(s,q));
+  data.sort((a,b)=>tab==='new'?(registrationDay(b.registeredAt)-registrationDay(a.registeredAt)||bySong(a,b)):bySong(a,b));
+  $('count').textContent=data.length+'曲 / 登録 '+songs.length+'曲';
+  $('songs').innerHTML=data.length?data.map(songRow).join(''):empty(tab==='favorites'&&!q?'まだお気に入りの曲がありません':'該当する曲がありません');
+}
+$('tabs').addEventListener('click',e=>{
+  const button=e.target.closest('[data-tab]');if(!button)return;
+  tab=button.dataset.tab;selected=null;groupQuery='';$('search').value='';
+  document.querySelectorAll('[data-tab]').forEach(x=>{
+    x.classList.toggle('active',x===button);
+    x.setAttribute('aria-pressed',String(x===button));
+  });
+  render();
+});
+$('search').addEventListener('input',render);
+$('back').addEventListener('click',()=>{
+  selected=null;$('search').value=groupQuery;groupQuery='';render();
+});
+$('songs').addEventListener('click',e=>{
+  const groupButton=e.target.closest('[data-group]');
+  if(groupButton){
+    const group=shownGroups[Number(groupButton.dataset.group)];
+    if(group){groupQuery=$('search').value;selected=group;$('search').value='';render();$('back').focus({preventScroll:true});}
+    return;
+  }
+  if(e.target.closest('[data-retry]')){loadSongs();return;}
+  const button=e.target.closest('[data-id]');
+  if(!button)return;
+  const id=button.dataset.id;
+  favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+  try{localStorage.setItem(FAVORITE_KEY,JSON.stringify(favorites));}catch{}
+  render();
+  const next=[...$('songs').querySelectorAll('[data-id]')].find(b=>b.dataset.id===id);
+  if(next)next.focus({preventScroll:true});
+});
+async function loadSongs(){
+  status='loading';selected=null;render();
+  try{
+    const url=API+(API.includes('?')?'&':'?')+'_='+Date.now();
+    const response=await fetch(url,{redirect:'follow',cache:'no-store'});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const payload=await response.json();
+    if(!Array.isArray(payload.songs))throw Error('曲データ形式が不正です');
+    songs=payload.songs.filter(s=>s&&s.id&&s.title&&s.artist);
+    status='ready';render();
+  }catch(e){status='error';render();console.error(e);}
+}
+loadSongs();
+</script>
+</body>
+</html>
